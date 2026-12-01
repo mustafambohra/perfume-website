@@ -180,7 +180,7 @@ export default async function CatchAllPage({
     catalogLinks = pool.slice(0, 60).map((p) => {
       const pSlug = toSlug(p.name || '');
       return {
-        href: `/product/${p.id}${pSlug ? `-${pSlug}` : ''}`,
+        href: `/product/${pSlug ? (pSlug.startsWith('mb-') ? pSlug : `mb-${pSlug}`) : p.id}`,
         name: `MB ${p.name}`,
       };
     });

@@ -22,7 +22,8 @@ export function ProductCard({
 }: ProductCardProps) {
   const DEFAULT_IMAGE = 'https://ik.imagekit.io/fy8fm0juh/WhatsApp%20Image%202026-04-09%20at%206.59.30%20PM.png?updatedAt=1776066643017';
   const BUSINESS_IMAGE = 'https://ik.imagekit.io/fy8fm0juh/magnific_change-the-background-of-_2918053492.png?updatedAt=1777908687110';
-  const productUrl = `/product/${product.id}${toSlug(product.name) ? `-${toSlug(product.name)}` : ''}`;
+  const baseSlug = toSlug(product.name);
+  const productUrl = `/product/${baseSlug ? (baseSlug.startsWith('mb-') ? baseSlug : `mb-${baseSlug}`) : product.id}`;
 
   const getStartingPrice = () => {
     if (businessMode) {

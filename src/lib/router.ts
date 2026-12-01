@@ -96,7 +96,8 @@ export function buildPath(
   if (view === 'product') {
     if (product) {
       const slug = toSlug(product.name);
-      return `/product/${product.id}${slug ? `-${slug}` : ''}`;
+      const mbSlug = slug ? (slug.startsWith('mb-') ? slug : `mb-${slug}`) : product.id;
+      return `/product/${mbSlug}`;
     }
     return '/collections';
   }

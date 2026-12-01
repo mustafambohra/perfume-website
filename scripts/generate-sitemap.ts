@@ -46,7 +46,7 @@ async function generateSitemap() {
   const productUrls = products.map(p => {
     const slug = toSlug(p.name || '');
     return {
-      url: `/product/${p.id}${slug ? `-${slug}` : ''}`,
+      url: `/product/${slug ? (slug.startsWith('mb-') ? slug : `mb-${slug}`) : p.id}`,
       changefreq: 'weekly',
       priority: 0.8,
       lastmod: currentDate

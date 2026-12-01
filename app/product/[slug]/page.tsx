@@ -16,11 +16,12 @@ async function resolveProduct(slug: string): Promise<Product | null> {
   const allCloud = await fetchAllProductsServer();
   const pool = allCloud.length > 0 ? allCloud : PRODUCTS;
 
+  const normalizedSlug = slug.startsWith('mb-') ? slug.slice(3) : slug;
   return (
     pool.find((p) => {
       const pSlug = toSlug(p.name || '');
       const fullSlug = `${p.id}${pSlug ? `-${pSlug}` : ''}`;
-      return fullSlug === slug || p.id === slug || pSlug === slug;
+      return fullSlug === slug || p.id === slug || pSlug === slug || pSlug === normalizedSlug;
     }) || null
   );
 }

@@ -24,7 +24,9 @@ export function generateProductHtml(baseHtml: string, product: Product, reqUrl: 
   const description = (product.description || `${productName} by Maison Al Mubaraka. Luxury fragrance handcrafted in Dubai.`)
     .replace(/"/g, '&quot;');
   const imageUrl = product.image || DEFAULT_IMAGE;
-  const canonicalUrl = `${BASE_URL}/product/${product.id}${toSlug(product.name) ? `-${toSlug(product.name)}` : ''}`;
+  const rawSlug = toSlug(product.name);
+  const mbSlug = rawSlug ? (rawSlug.startsWith('mb-') ? rawSlug : `mb-${rawSlug}`) : product.id;
+  const canonicalUrl = `${BASE_URL}/product/${mbSlug}`;
   const price = getPriceEstimate(product);
 
   const productSchema = {
