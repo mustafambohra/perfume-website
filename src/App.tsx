@@ -311,21 +311,18 @@ export default function App() {
       let matchedProduct: Product | undefined;
       if (route.view === 'product' && route.productId) {
         const idOrSlug = route.productId.toLowerCase();
-        matchedProduct = products.find(p => 
-          (p.id && p.id.toLowerCase() === idOrSlug) || 
+        const normalizedSlug = idOrSlug.startsWith('mb-') ? idOrSlug.slice(3) : idOrSlug;
+        const matchesProduct = (p: Product) =>
+          (p.id && p.id.toLowerCase() === idOrSlug) ||
           (p.id && p.id.toLowerCase() === idOrSlug.split('-')[0]) ||
-          (p.name && toSlug(p.name) === idOrSlug) ||
-          (p.id && p.name && `${p.id.toLowerCase()}-${toSlug(p.name)}` === idOrSlug)
-        );
+          (p.name && (toSlug(p.name) === idOrSlug || toSlug(p.name) === normalizedSlug)) ||
+          (p.id && p.name && `${p.id.toLowerCase()}-${toSlug(p.name)}` === idOrSlug);
+
+        matchedProduct = products.find(matchesProduct);
 
         // If not found in current products, check local fallback products immediately
         if (!matchedProduct && localProducts.length > 0) {
-          matchedProduct = localProducts.find(p => 
-            (p.id && p.id.toLowerCase() === idOrSlug) || 
-            (p.id && p.id.toLowerCase() === idOrSlug.split('-')[0]) ||
-            (p.name && toSlug(p.name) === idOrSlug) ||
-            (p.id && p.name && `${p.id.toLowerCase()}-${toSlug(p.name)}` === idOrSlug)
-          );
+          matchedProduct = localProducts.find(matchesProduct);
         }
       }
 
