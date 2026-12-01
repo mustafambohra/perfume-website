@@ -4,7 +4,7 @@ import { PRODUCTS } from '../../src/constants';
 import { toSlug } from '../../src/lib/slug';
 import { ClientProductShell } from '../product/[slug]/ClientProductShell';
 
-const SITE_URL = 'https://catalog.almubarakaperfumes.com';
+const SITE_URL = 'https://www.almubarakaperfumes.com';
 
 interface RouteSEO {
   title: string;

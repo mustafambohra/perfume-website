@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /checkout
 Disallow: /cart
 
-Sitemap: https://catalog.almubarakaperfumes.com/sitemap.xml
+Sitemap: https://www.almubarakaperfumes.com/sitemap.xml

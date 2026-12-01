@@ -4,7 +4,7 @@ import { PRODUCTS } from '../src/constants';
 import { toSlug } from '../src/lib/slug';
 import { fetchAllProductsServer } from '../src/lib/firestoreRest';
 
-const BASE_URL = 'https://catalog.almubarakaperfumes.com';
+const BASE_URL = 'https://www.almubarakaperfumes.com';
 
 const staticRoutes = [
   { url: '/', changefreq: 'daily', priority: 1.0 },

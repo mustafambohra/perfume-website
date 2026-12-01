@@ -6,7 +6,7 @@ import { toSlug } from '../../../src/lib/slug';
 import { Product } from '../../../src/types';
 import { ClientProductShell } from './ClientProductShell';
 
-const SITE_URL = 'https://catalog.almubarakaperfumes.com';
+const SITE_URL = 'https://www.almubarakaperfumes.com';
 
 async function resolveProduct(slug: string): Promise<Product | null> {
   const idPart = slug.split('-')[0];

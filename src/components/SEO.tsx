@@ -15,7 +15,7 @@ export function SEO({
   title = "Maison Al Mubaraka | Luxury Heritage Perfumery Dubai", 
   description = "Discover the essence of heritage with Maison Al Mubaraka. Exquisite perfume oils, molecules, and sprays crafted with the finest ingredients in Dubai.", 
   image = "/og-image.jpg", 
-  url = "https://catalog.almubarakaperfumes.com", 
+  url = "https://www.almubarakaperfumes.com", 
   type = "website",
   schema,
   noindex = false
