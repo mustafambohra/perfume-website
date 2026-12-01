@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Fragrance products and their variations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "category": { "type": "string" },
+        "gender": { "type": "string" },
+        "inspiredBy": { "type": "string" },
+        "edp_50ml": { "type": "number" },
+        "edp_100ml": { "type": "number" },
+        "parfum_50ml": { "type": "number" },
+        "parfum_100ml": { "type": "number" },
+        "oil_3ml": { "type": "number" },
+        "oil_6ml": { "type": "number" },
+        "oil_12ml": { "type": "number" },
+        "oil_50ml": { "type": "number" },
+        "oil_100ml": { "type": "number" },
+        "oil_250ml": { "type": "number" },
+        "oil_500ml": { "type": "number" },
+        "oil_1000ml": { "type": "number" },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "top": { "type": "array", "items": { "type": "string" } },
+            "middle": { "type": "array", "items": { "type": "string" } },
+            "base": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      },
+      "required": ["id", "name", "image", "category", "gender"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Application user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "customer"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer orders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "processing", "shipped", "delivered"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "shippingDetails": { "type": "object" },
+        "referralCodeUsed": { "type": "string" },
+        "discountAmount": { "type": "number" }
+      },
+      "required": ["userId", "items", "total", "status", "createdAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Unique referral codes for users",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "usageCount": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "ownerId"]
+    },
+    "Newsletter": {
+      "title": "Newsletter",
+      "description": "Inner Circle email subscriptions",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "subscribedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Fragrance catalog"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private user profiles"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "User order history"
+    },
+    "/referralCodes/{codeId}": {
+      "schema": "ReferralCode",
+      "description": "Referral mapping"
+    },
+    "/newsletter/{email}": {
+      "schema": "Newsletter",
+      "description": "Marketing subscriptions"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: products
+    // Document ID: auto-generated or SKU
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required)
+    //   - description: string (optional)
+    //   - price: number (required)
+    //   - image: string (required)
+    //   - category: string (required)
+    //   - gender: string (required)
+    //   - notes: map (optional)
+    //
+    // Collection: users
+    // Document ID: userId (auth.uid)
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //   - role: string (required, 'admin' or 'customer')
+    //
+    // Collection: orders
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (required)
+    //   - userId: string (required)
+    //   - email: string (required)
+    //   - items: list (required)
+    //   - total: number (required)
+    //   - status: string (required)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == "itsmangojamplays@gmail.com" ||
+        request.auth.token.email == "almubarakaorders@gmail.com" ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'image', 'category', 'gender']) &&
+             data.id is string && data.id.size() < 100 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.image is string && data.image.size() < 1000 &&
+             data.category is string && data.category.size() < 100 &&
+             data.gender in ['Male', 'Female', 'Unisex', 'All', 'male', 'female', 'unisex', 'all'];
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             data.email == request.auth.token.email &&
+             (!('role' in data) || data.role in ['admin', 'customer']);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'items', 'total', 'status', 'createdAt']) &&
+             (data.userId == request.auth.uid || data.userId == 'guest') &&
+             data.total is number && data.total >= 0 &&
+             data.status in ['pending', 'processing', 'shipped', 'delivered'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidReferralCode(data) {
+      return data.keys().hasAll(['code', 'ownerId']) &&
+             isValidId(data.code) &&
+             data.ownerId is string && data.ownerId.size() < 128;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Products: Public read, admin write
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Users: Owner only or admin
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAuthenticated() && isValidUser(incoming()) && (incoming().role == 'customer' || isAdmin());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (incoming().role == existing().role || isAdmin()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'role', 'uid', 'createdAt']);
+    }
+
+    // Orders: Multi-tenant safety
+    match /orders/{orderId} {
+      allow get: if true; // Tracking
+      allow list: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow create: if isValidOrder(incoming());
+      allow update: if isAdmin();
+    }
+
+    // Referral codes
+    match /referralCodes/{codeId} {
+      allow get: if true;
+      allow list: if isAdmin() || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidReferralCode(incoming()) && incoming().ownerId == request.auth.uid;
+      allow update: if isAdmin() || (
+        isAuthenticated() && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['usageCount']) &&
+        (incoming().usageCount == existing().usageCount + 1 || incoming().usageCount == existing().usageCount - 1)
+      );
+    }
+
+    // Newsletter subscriptions
+    match /newsletter/{email} {
+      allow create: if email is string && email.size() < 256;
+      allow get, list: if isAdmin();
+    }
+
+  }
+}
