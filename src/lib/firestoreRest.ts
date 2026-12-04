@@ -12,6 +12,13 @@ let cachedProducts: Product[] | null = null;
 let lastCacheTime = 0;
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour cache
 
+export class FirestoreUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'FirestoreUnavailableError';
+  }
+}
+
 /**
  * Fetch all products from Firestore via the Firebase SDK.
  */
@@ -35,11 +42,14 @@ export async function fetchAllProductsServer(): Promise<Product[]> {
       console.log(`[Firestore SDK] Successfully loaded and cached ${allProducts.length} products`);
       return allProducts;
     }
+    return [];
   } catch (err: any) {
     console.error('[Firestore SDK] Error fetching products:', err.message);
+    if (cachedProducts && cachedProducts.length > 0) {
+      return cachedProducts;
+    }
+    throw new FirestoreUnavailableError(`Failed to fetch products: ${err.message}`);
   }
-
-  return cachedProducts || [];
 }
 
 /**
@@ -58,6 +68,6 @@ export async function fetchProductByIdServer(id: string): Promise<Product | null
     } as Product;
   } catch (err: any) {
     console.error(`[Firestore SDK] Error fetching product ${id}:`, err.message);
-    return null;
+    throw new FirestoreUnavailableError(`Failed to fetch product ${id}: ${err.message}`);
   }
 }

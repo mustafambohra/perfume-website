@@ -394,9 +394,25 @@ export default function App() {
     currentPage * itemsPerPage
   );
 
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const canonicalUrl = `https://www.almubarakaperfumes.com${currentPath === '/' ? '' : currentPath}`;
+  const seoProps =
+    currentView === 'product' && selectedProduct
+      ? {
+          title: `MB ${selectedProduct.name} | Maison Al Mubaraka`,
+          description:
+            selectedProduct.description ||
+            `Discover MB ${selectedProduct.name}, a luxury fragrance by Maison Al Mubaraka.`,
+          image: selectedProduct.image || '/og-image.jpg',
+          url: canonicalUrl,
+        }
+      : {
+          url: canonicalUrl,
+        };
+
   return (
     <div className="min-h-screen bg-cream text-gray-900 font-sans selection:bg-mahogany/20 selection:text-mahogany">
-      <SEO />
+      <SEO {...seoProps} />
       {currentView !== 'product' && currentView !== 'checkout' && <AnnouncementBar currentView={currentView} />}
 
       {currentView !== 'checkout' && (

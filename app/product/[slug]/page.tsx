@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { fetchAllProductsServer, fetchProductByIdServer } from '../../../src/lib/firestoreRest';
 import { PRODUCTS } from '../../../src/constants';
 import { toSlug } from '../../../src/lib/slug';
@@ -91,14 +92,7 @@ export default async function ProductPage({
   const product = await resolveProduct(slug);
 
   if (!product) {
-    return (
-      <ClientProductShell>
-        <main className="max-w-4xl mx-auto px-6 py-12">
-          <h1 className="text-3xl font-serif mb-3">Maison Al Mubaraka</h1>
-          <p className="text-base leading-relaxed">Loading fragrance details...</p>
-        </main>
-      </ClientProductShell>
-    );
+    notFound();
   }
 
   const price = getStartingPrice(product);
