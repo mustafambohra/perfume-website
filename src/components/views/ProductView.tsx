@@ -330,7 +330,7 @@ export function ProductView({
                         className={`px-3 py-2 rounded-md text-[10px] md:text-[11px] font-sans font-light transition-all border ${
                           selectedSize === size 
                             ? 'border-black text-black' 
-                            : 'border-gray-500 text-black hover:border-black'
+                            : 'border-black/25 text-black/50 hover:border-black hover:text-black'
                         }`}
                       >
                         {size}

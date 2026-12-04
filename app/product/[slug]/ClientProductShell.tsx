@@ -2,10 +2,17 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import type { Product } from '../../../src/types';
 
 const App = dynamic(() => import('../../../src/App'), { ssr: false });
 
-export function ClientProductShell({ children }: { children: React.ReactNode }) {
+export function ClientProductShell({
+  children,
+  initialProduct,
+}: {
+  children: React.ReactNode;
+  initialProduct?: Product;
+}) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -16,5 +23,5 @@ export function ClientProductShell({ children }: { children: React.ReactNode }) 
     return <>{children}</>;
   }
 
-  return <App />;
+  return <App initialProduct={initialProduct} />;
 }

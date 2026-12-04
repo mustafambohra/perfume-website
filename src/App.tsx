@@ -43,12 +43,16 @@ import { useCallback, useRef } from 'react';
 import { parsePath, buildPath } from './lib/router';
 import { toSlug } from './lib/slug';
 
-export default function App() {
+export default function App({ initialProduct }: { initialProduct?: Product } = {}) {
   const { user, userReferral } = useAuth();
-  const [currentView, setCurrentView] = useState<View>('landing');
+  const [currentView, setCurrentView] = useState<View>(initialProduct ? 'product' : 'landing');
   const [businessMode, setBusinessMode] = useState(false);
-  const [products, setProducts] = useState<Product[]>(localProducts);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [products, setProducts] = useState<Product[]>(() =>
+    initialProduct && !localProducts.some((p) => p.id === initialProduct.id)
+      ? [initialProduct, ...localProducts]
+      : localProducts
+  );
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(initialProduct || null);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -394,25 +398,8 @@ export default function App() {
     currentPage * itemsPerPage
   );
 
-  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
-  const canonicalUrl = `https://www.almubarakaperfumes.com${currentPath === '/' ? '' : currentPath}`;
-  const seoProps =
-    currentView === 'product' && selectedProduct
-      ? {
-          title: `MB ${selectedProduct.name} | Maison Al Mubaraka`,
-          description:
-            selectedProduct.description ||
-            `Discover MB ${selectedProduct.name}, a luxury fragrance by Maison Al Mubaraka.`,
-          image: selectedProduct.image || '/og-image.jpg',
-          url: canonicalUrl,
-        }
-      : {
-          url: canonicalUrl,
-        };
-
   return (
     <div className="min-h-screen bg-cream text-gray-900 font-sans selection:bg-mahogany/20 selection:text-mahogany">
-      <SEO {...seoProps} />
       {currentView !== 'product' && currentView !== 'checkout' && <AnnouncementBar currentView={currentView} />}
 
       {currentView !== 'checkout' && (

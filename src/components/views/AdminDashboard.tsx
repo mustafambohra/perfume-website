@@ -357,25 +357,46 @@ export function AdminDashboard({ products, onProductsChange, navigateTo, formatP
     setIsLoading(true);
     setBulkError(null);
     try {
-      const rawData = JSON.parse(bulkJson);
+      const parsed = JSON.parse(bulkJson);
+      const rawData = Array.isArray(parsed) ? parsed : parsed?.perfumes;
       if (!Array.isArray(rawData)) {
-        throw new Error('Data must be an array of products');
+        throw new Error('Data must be an array of products or an object with a "perfumes" array');
       }
+
+      const normalizeNotes = (notes: any) => {
+        const clean = (arr: any) =>
+          Array.isArray(arr)
+            ? arr.map((s) => String(s).trim()).filter((s) => s && !s.toLowerCase().startsWith('loading'))
+            : [];
+        return {
+          top: clean(notes?.top),
+          middle: clean(notes?.middle),
+          base: clean(notes?.base)
+        };
+      };
+
+      const normalizeGender = (g: any): 'Male' | 'Female' | 'Unisex' => {
+        if (!g) return 'Unisex';
+        const lower = String(g).trim().toLowerCase();
+        if (lower === 'male' || lower === 'men') return 'Male';
+        if (lower === 'female' || lower === 'women') return 'Female';
+        return 'Unisex';
+      };
       
       // Clean and validate data
       const data = rawData.map((p, index) => {
-        if (!p.name || !p.category) {
-          throw new Error(`Product at index ${index} is missing required fields (name, category)`);
+        if (!p.name) {
+          throw new Error(`Product at index ${index} is missing required field (name)`);
         }
         
         // Only include allowed fields to satisfy Firestore security rules
         return {
           name: p.name,
           description: p.description || '',
-          image: p.image || DEFAULT_IMAGE,
-          category: p.category,
-          gender: p.gender || 'Unisex',
-          inspiredBy: p.inspiredBy || '',
+          image: p.image || p.imageUrl || DEFAULT_IMAGE,
+          category: p.category || 'Perfumes',
+          gender: normalizeGender(p.gender),
+          inspiredBy: p.inspiredBy || p.brand || '',
           edp_50ml: p.edp_50ml || 0,
           edp_100ml: p.edp_100ml || 0,
           parfum_50ml: p.parfum_50ml || 0,
@@ -393,7 +414,7 @@ export function AdminDashboard({ products, onProductsChange, navigateTo, formatP
           molecule_250g: p.molecule_250g || 0,
           molecule_500g: p.molecule_500g || 0,
           molecule_1000g: p.molecule_1000g || 0,
-          notes: p.notes || { top: [], middle: [], base: [] },
+          notes: normalizeNotes(p.notes),
           isNewArrival: p.isNewArrival === true || p.isNewArrival === 'true' || false,
           isBestSeller: p.isBestSeller === true || p.isBestSeller === 'true' || false
         };
@@ -1544,9 +1565,37 @@ export function AdminDashboard({ products, onProductsChange, navigateTo, formatP
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm text-gray-500 mb-6 font-medium">
-                      Paste your product data in JSON array format. Make sure each item follows the correct structure.
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                      <p className="text-sm text-gray-500 font-medium">
+                        Upload a <code className="text-mahogany font-mono">.json</code> file or paste your product data below. Supports an array or <code className="text-mahogany font-mono">{'{ "perfumes": [...] }'}</code>.
+                      </p>
+                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mahogany/10 hover:bg-mahogany/20 text-mahogany text-xs font-bold uppercase tracking-widest transition-colors">
+                        <Upload size={14} />
+                        <span>Upload JSON File</span>
+                        <input
+                          type="file"
+                          accept=".json,application/json"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setBulkError(null);
+                            const reader = new FileReader();
+                            reader.onload = (evt) => {
+                              const content = evt.target?.result;
+                              if (typeof content === 'string') {
+                                setBulkJson(content);
+                              }
+                            };
+                            reader.onerror = () => {
+                              setBulkError('Failed to read JSON file');
+                            };
+                            reader.readAsText(file);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
 
                     <div className="relative group mb-6">
                       <div className="absolute top-4 right-4 z-10">

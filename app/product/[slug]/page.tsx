@@ -124,7 +124,7 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
       />
-      <ClientProductShell>
+      <ClientProductShell initialProduct={product}>
         <main className="max-w-4xl mx-auto px-6 py-12">
           <nav className="mb-6 text-sm">
             <a href="/collections">Collections</a> / <span>{product.category}</span>
