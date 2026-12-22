@@ -23,6 +23,7 @@ import { ProductView } from './components/views/ProductView';
 import { CheckoutView } from './components/views/CheckoutView';
 import { AboutView } from './components/views/AboutView';
 import { AdminDashboard } from './components/views/AdminDashboard';
+import { AdminAuthGate } from './components/views/AdminAuthGate';
 import { CartView } from './components/views/CartView';
 import { BestSellersView } from './components/views/BestSellersView';
 import { GiftSetsView } from './components/views/GiftSetsView';
@@ -596,14 +597,16 @@ export default function App({ initialProduct }: { initialProduct?: Product } = {
         )}
 
         {currentView === 'admin' && (
-          <AdminDashboard 
-            products={products}
-            onProductsChange={() => {
-              // Now handled by real-time subscription
-            }}
-            navigateTo={navigateTo}
-            formatPrice={formatPrice}
-          />
+          <AdminAuthGate onCancel={() => navigateTo('home')}>
+            <AdminDashboard 
+              products={products}
+              onProductsChange={() => {
+                // Now handled by real-time subscription
+              }}
+              navigateTo={navigateTo}
+              formatPrice={formatPrice}
+            />
+          </AdminAuthGate>
         )}
       </main>
 

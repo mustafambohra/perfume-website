@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "generate-sitemap": "tsx scripts/generate-sitemap.ts",
     "build": "tsx scripts/generate-sitemap.ts && next build --webpack",
     "start": "next start",
