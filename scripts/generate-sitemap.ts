@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { PRODUCTS } from '../src/constants';
 import { toSlug } from '../src/lib/slug';
-import { fetchAllProductsServer } from '../src/lib/firestoreRest';
+import { fetchAllProductsFromFirestore } from '../src/lib/firestoreRest';
 
 const BASE_URL = 'https://www.almubarakaperfumes.com';
 
@@ -29,7 +29,7 @@ async function generateSitemap() {
   const currentDate = new Date().toISOString().split('T')[0];
 
   // Try fetching products from Firestore first, fallback to static PRODUCTS
-  let products = await fetchAllProductsServer();
+  let products = await fetchAllProductsFromFirestore().catch(() => []);
   if (!products || products.length === 0) {
     console.log('No cloud products fetched during build; using static constants as baseline...');
     products = PRODUCTS;
