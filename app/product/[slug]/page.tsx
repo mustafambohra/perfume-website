@@ -1,6 +1,11 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { fetchAllProductsServer, fetchProductByIdServer } from '../../../src/lib/firestoreRest';
+import {
+  fetchAllProductsServer,
+  fetchProductByIdServer,
+  FirestoreUnavailableError,
+} from '../../../src/lib/firestoreRest';
 import { PRODUCTS } from '../../../src/constants';
 import { toSlug } from '../../../src/lib/slug';
 import { Product } from '../../../src/types';
@@ -8,7 +13,26 @@ import { ClientProductShell } from './ClientProductShell';
 
 const SITE_URL = 'https://www.almubarakaperfumes.com';
 
-async function resolveProduct(slug: string): Promise<Product | null> {
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  let pool: Product[] = [];
+  try {
+    const allCloud = await fetchAllProductsServer();
+    pool = allCloud.length > 0 ? allCloud : PRODUCTS;
+  } catch {
+    pool = PRODUCTS;
+  }
+
+  return pool.map((p) => {
+    const pSlug = toSlug(p.name || '');
+    return {
+      slug: `${p.id}${pSlug ? `-${pSlug}` : ''}`,
+    };
+  });
+}
+
+const resolveProduct = cache(async (slug: string): Promise<Product | null> => {
   const idPart = slug.split('-')[0];
   let product = await fetchProductByIdServer(idPart);
   if (product) return product;
@@ -24,7 +48,7 @@ async function resolveProduct(slug: string): Promise<Product | null> {
       return fullSlug === slug || p.id === slug || pSlug === slug || pSlug === normalizedSlug;
     }) || null
   );
-}
+});
 
 function getStartingPrice(product: Product): number {
   if (product.parfum_50ml) return product.parfum_50ml;
@@ -52,7 +76,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await resolveProduct(slug);
+  let product: Product | null = null;
+  try {
+    product = await resolveProduct(slug);
+  } catch (err) {
+    if (err instanceof FirestoreUnavailableError) {
+      return {
+        title: 'Maison Al Mubaraka | Luxury Fragrances',
+        description: 'Temporarily unable to load product details. Please try again shortly.',
+      };
+    }
+    throw err;
+  }
 
   if (!product) {
     return {
@@ -89,7 +124,25 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await resolveProduct(slug);
+  let product: Product | null = null;
+  try {
+    product = await resolveProduct(slug);
+  } catch (err) {
+    if (err instanceof FirestoreUnavailableError) {
+      return (
+        <main className="max-w-4xl mx-auto px-6 py-16 text-center">
+          <h1 className="text-2xl font-serif mb-4">Service Temporarily Unavailable</h1>
+          <p className="text-base text-neutral-600 mb-6">
+            We are temporarily unable to load this fragrance. Please refresh in a moment.
+          </p>
+          <a href="/collections" className="underline">
+            Return to Collections
+          </a>
+        </main>
+      );
+    }
+    throw err;
+  }
 
   if (!product) {
     notFound();
